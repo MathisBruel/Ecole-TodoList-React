@@ -3,7 +3,7 @@ import {StateType, StateConfig} from "../../Domain/StateType";
 import React, {useState} from "react";
 import {editDeadlineDate, editDescription, editTitle, editStatus} from "../../App/EditTask";
 import {getTask} from "../../Domain/Tasks";
-import {isTitleValid, isDescriptionValid} from "../../Domain/Task";
+import {isTitleValid, isDescriptionValid, isDeadlineValid} from "../../Domain/Task";
 
 export function TaskComponent({task, onDelete, onUpdate}: {
     task: Task,
@@ -52,7 +52,12 @@ export function TaskComponent({task, onDelete, onUpdate}: {
                 result = editDescription(editedTask, editValue);
             }
         } else if (field === 'deadline') {
-            result = editDeadlineDate(editedTask, editValue ? new Date(editValue) : undefined);
+            const newDeadline = editValue ? new Date(editValue) : undefined;
+            if (!isDeadlineValid(newDeadline)) {
+                errorMessage = `La date limite doit être aujourd'hui ou dans le futur (actuellement: ${newDeadline?.toLocaleDateString('fr-FR') || 'non définie'})`;
+            } else {
+                result = editDeadlineDate(editedTask, newDeadline);
+            }
         }
 
         if (errorMessage) {

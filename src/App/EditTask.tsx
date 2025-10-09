@@ -1,4 +1,4 @@
-import {isDescriptionValid, isTitleValid, isValid, Task} from "../Domain/Task";
+import {isDeadlineValid, isDescriptionValid, isTitleValid, isValid, Task} from "../Domain/Task";
 import {StateType} from "../Domain/StateType";
 import {DOMupdateTask} from "../Domain/Tasks";
 
@@ -20,6 +20,7 @@ export function editDescription(task: Task, newDescription?: string): Task | und
 
 export function editDeadlineDate(task: Task, newDeadlineDate?: Date): Task | undefined {
     // Permettre de définir ou supprimer la date (undefined est accepté)
+    if(!isDeadlineValid(newDeadlineDate)) return undefined;
     task.deadlineDate = newDeadlineDate;
     task.updatedAt = new Date();
     DOMupdateTask(task);
@@ -27,7 +28,6 @@ export function editDeadlineDate(task: Task, newDeadlineDate?: Date): Task | und
 }
 
 export function editStatus(task: Task, newStatus: StateType): Task | undefined {
-    if(!isValid(task.title, task.description, task.deadlineDate)) return undefined;
     task.state = newStatus;
     task.updatedAt = new Date();
     DOMupdateTask(task);

@@ -30,7 +30,11 @@ export function isDescriptionValid(description?: string): boolean {
 
 export function isDeadlineValid(deadlineDate?: Date): boolean {
     if (!deadlineDate) return true;
-    return deadlineDate > new Date();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const deadline = new Date(deadlineDate);
+    deadline.setHours(0, 0, 0, 0);
+    return deadline >= today;
 }
 
 export function DOMcreateTask(title: string, description?: string, deadlineDate?: Date): Task {
