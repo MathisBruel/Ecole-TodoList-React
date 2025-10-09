@@ -1,41 +1,70 @@
-import React, {useState} from "react";
-import {CreationForms} from "./components/CreationForms";
-import {ShowTodos} from "./components/ShowTodos";
-import {getTasks} from "../Domain/Tasks";
-import {createTask} from "../App/CreateTask";
-import {removeTask} from "../App/RemoveTask";
+import React from "react";
+import {Routes, Route} from "react-router-dom";
+import {Home} from "./pages/Home";
+import {Login} from "./pages/Login";
+import {CreateTask} from "./pages/CreateTask";
+import {TaskInfos} from "./pages/TaskInfos";
+import {ProtectedRoute} from "./guards/ProtectedRoute";
+import {PublicRoute} from "./guards/PublicRoute";
+import {Undefined} from "./pages/Undefined";
 
 function App() {
-    const [tasks, setTasks] = useState(getTasks());
-
-    // Rafraîchit la liste des tâches depuis le domaine
-    const refreshTasks = () => {
-        setTasks(getTasks());
-    };
-
-    // Callback métier pour la création
-    const handleCreate = (title: string, description?: string, deadlineDate?: Date) => {
-        createTask(title, description, deadlineDate);
-        refreshTasks();
-    };
-
-    // Callback métier pour la suppression
-    const handleDelete = (title: string) => {
-        removeTask(title);
-        refreshTasks();
-    };
-
-    // Callback métier pour la mise à jour
-    const handleUpdate = () => {
-        refreshTasks();
-    };
-
     return (
-        <div style={{maxWidth: '1200px', margin: '0 auto', padding: '32px 24px'}}>
-            <CreationForms onCreate={handleCreate}/>
-            <ShowTodos tasks={tasks} onDelete={handleDelete} onUpdate={handleUpdate}/>
-        </div>
-    )
+        <Routes>
+
+            <Route
+                path="/"
+                element={
+                    <ProtectedRoute>
+                        <Home/>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/tasks"
+                element={
+                    <ProtectedRoute>
+                        <Home/>
+                    </ProtectedRoute>
+                }
+            />
+
+
+            <Route
+                path="/login"
+                element={
+                    <PublicRoute>
+                        <Login/>
+                    </PublicRoute>
+                }
+            />
+            <Route
+                path="/tasks/new"
+                element={
+                    <ProtectedRoute>
+                        <CreateTask/>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/tasks/:id"
+                element={
+                    <ProtectedRoute>
+                        <TaskInfos/>
+                    </ProtectedRoute>
+                }
+            />
+
+            <Route
+                path="*"
+                element={
+                    <ProtectedRoute>
+                        <Undefined/>
+                    </ProtectedRoute>
+                }
+            />
+        </Routes>
+    );
 }
 
 export default App;

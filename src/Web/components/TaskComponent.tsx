@@ -1,7 +1,8 @@
 import {Task} from "../../Domain/Task";
 import {StateType, StateConfig} from "../../Domain/StateType";
+import {PriorityType, PriorityConfig} from "../../Domain/PriorityType";
 import React, {useState} from "react";
-import {editDeadlineDate, editDescription, editTitle, editStatus} from "../../App/EditTask";
+import {editDeadlineDate, editDescription, editTitle, editStatus, editPriority} from "../../App/EditTask";
 import {getTask} from "../../Domain/Tasks";
 import {isTitleValid, isDescriptionValid, isDeadlineValid} from "../../Domain/Task";
 
@@ -11,16 +12,20 @@ export function TaskComponent({task, onDelete, onUpdate}: {
     onUpdate: () => void
 }) {
     const [localState, setLocalState] = useState<StateType>(task.state);
+    const [localPriority, setLocalPriority] = useState<PriorityType>(task.priority);
     const [editField, setEditField] = useState<null | 'title' | 'description' | 'deadline'>(null);
     const [editValue, setEditValue] = useState<string>("");
     const [showStatusDropdown, setShowStatusDropdown] = useState(false);
+    const [showPriorityDropdown, setShowPriorityDropdown] = useState(false);
 
     function handleClickDelete(e: React.MouseEvent<HTMLButtonElement>) {
         e.preventDefault();
+        e.stopPropagation();
         onDelete(task.title);
     }
 
-    function handleEdit(field: 'title' | 'description' | 'deadline') {
+    function handleEdit(field: 'title' | 'description' | 'deadline', e?: React.MouseEvent) {
+        if (e) e.stopPropagation();
         setEditField(field);
         if (field === 'deadline') {
             setEditValue(task.deadlineDate ? task.deadlineDate.toISOString().slice(0, 10) : "");
@@ -29,7 +34,9 @@ export function TaskComponent({task, onDelete, onUpdate}: {
         }
     }
 
-    function handleSave(title: string, field: 'title' | 'description' | 'deadline') {
+    function handleSave(title: string, field: 'title' | 'description' | 'deadline', e?: React.MouseEvent) {
+        if (e) e.stopPropagation();
+
         const editedTask: Task | undefined = getTask(title)
         if (!editedTask) {
             alert('Erreur de sauvegarde : impossible de trouver la tâche à modifier');
@@ -93,13 +100,37 @@ export function TaskComponent({task, onDelete, onUpdate}: {
         setShowStatusDropdown(false);
     }
 
+    function handlePriorityChange(newPriority: PriorityType) {
+        const editedTask = getTask(task.title);
+        if (!editedTask) {
+            alert('Erreur de sauvegarde : impossible de trouver la tâche à modifier');
+            return;
+        }
+
+        const result = editPriority(editedTask, newPriority);
+        if (!result) {
+            alert('Erreur de sauvegarde : impossible de changer la priorité');
+            return;
+        }
+
+        onUpdate();
+        setLocalPriority(newPriority);
+        setShowPriorityDropdown(false);
+    }
+
+    function handleRowClick() {
+        console.log("test")
+        window.location.href = `/tasks/${task.uuid}`;
+    }
+
     const currentStatusConfig = StateConfig[localState];
+    const currentPriorityConfig = PriorityConfig[localPriority];
 
     return (
-        <tr className="task-row" key={task.uuid}>
+        <tr className="task-row" key={task.uuid} onClick={handleRowClick} style={{cursor: 'pointer'}}>
             <td>
                 {editField === 'title' ? (
-                    <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
+                    <div style={{display: 'flex', alignItems: 'center', gap: '8px'}} onClick={(e) => e.stopPropagation()}>
                         <input
                             type="text"
                             value={editValue}
@@ -107,7 +138,7 @@ export function TaskComponent({task, onDelete, onUpdate}: {
                             className="edit-input"
                             style={{width: '100%'}}
                         />
-                        <button className="icon-btn" onClick={() => handleSave(task.title, 'title')}
+                        <button className="icon-btn" onClick={(e) => handleSave(task.title, 'title', e)}
                                 title="Sauvegarder">
                             <span style={{fontSize: '1em'}}>✔️</span>
                         </button>
@@ -115,7 +146,7 @@ export function TaskComponent({task, onDelete, onUpdate}: {
                 ) : (
                     <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
                         <span style={{flex: 1}}>{task.title}</span>
-                        <button className="icon-btn" onClick={() => handleEdit('title')} title="Modifier le titre">
+                        <button className="icon-btn" onClick={(e) => { e.stopPropagation(); handleEdit('title', e); }} title="Modifier le titre">
                             <span style={{fontSize: '1em', opacity: 0.7}}>✏️</span>
                         </button>
                     </div>
@@ -123,14 +154,14 @@ export function TaskComponent({task, onDelete, onUpdate}: {
             </td>
             <td>
                 {editField === 'description' ? (
-                    <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
+                    <div style={{display: 'flex', alignItems: 'center', gap: '8px'}} onClick={(e) => e.stopPropagation()}>
                         <textarea
                             value={editValue}
                             onChange={e => setEditValue(e.target.value)}
                             className="edit-input"
                             style={{resize: 'vertical', minHeight: '24px', width: '100%'}}
                         />
-                        <button className="icon-btn" onClick={() => handleSave(task.title, 'description')}
+                        <button className="icon-btn" onClick={(e) => handleSave(task.title, 'description', e)}
                                 title="Sauvegarder">
                             <span style={{fontSize: '1em'}}>✔️</span>
                         </button>
@@ -138,7 +169,7 @@ export function TaskComponent({task, onDelete, onUpdate}: {
                 ) : (
                     <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
                         <span style={{flex: 1}}>{task.description}</span>
-                        <button className="icon-btn" onClick={() => handleEdit('description')}
+                        <button className="icon-btn" onClick={(e) => { e.stopPropagation(); handleEdit('description', e); }}
                                 title="Modifier la description">
                             <span style={{fontSize: '1em', opacity: 0.7}}>✏️</span>
                         </button>
@@ -147,7 +178,7 @@ export function TaskComponent({task, onDelete, onUpdate}: {
             </td>
             <td>
                 {editField === 'deadline' ? (
-                    <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
+                    <div style={{display: 'flex', alignItems: 'center', gap: '8px'}} onClick={(e) => e.stopPropagation()}>
                         <input
                             type="date"
                             value={editValue}
@@ -156,7 +187,7 @@ export function TaskComponent({task, onDelete, onUpdate}: {
                             style={{width: '120px'}}
                             min={new Date().toISOString().slice(0, 10)}
                         />
-                        <button className="icon-btn" onClick={() => handleSave(task.title, 'deadline')}
+                        <button className="icon-btn" onClick={(e) => handleSave(task.title, 'deadline', e)}
                                 title="Sauvegarder">
                             <span style={{fontSize: '1em'}}>✔️</span>
                         </button>
@@ -168,14 +199,67 @@ export function TaskComponent({task, onDelete, onUpdate}: {
                             month: 'long',
                             year: 'numeric'
                         }) : "—"}</span>
-                        <button className="icon-btn" onClick={() => handleEdit('deadline')}
+                        <button className="icon-btn" onClick={(e) => { e.stopPropagation(); handleEdit('deadline', e); }}
                                 title="Modifier la date limite">
                             <span style={{fontSize: '1em', opacity: 0.7}}>✏️</span>
                         </button>
                     </div>
                 )}
             </td>
-            <td>
+            <td onClick={(e) => e.stopPropagation()}>
+                <div className="priority-dropdown">
+                    <button
+                        className={`priority-badge ${currentPriorityConfig.class}`}
+                        onClick={() => setShowPriorityDropdown(!showPriorityDropdown)}
+                        onBlur={() => setTimeout(() => setShowPriorityDropdown(false), 200)}
+                        title="Changer la priorité"
+                        style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                            padding: '6px 12px',
+                            borderRadius: '20px',
+                            fontSize: '0.85rem',
+                            fontWeight: '500',
+                            border: 'none',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s',
+                            minWidth: '100px',
+                            justifyContent: 'center',
+                            background: currentPriorityConfig.color + '20',
+                            color: currentPriorityConfig.color,
+                            borderWidth: '2px',
+                            borderStyle: 'solid',
+                            borderColor: currentPriorityConfig.color
+                        }}
+                    >
+                        <span>{currentPriorityConfig.icon}</span>
+                        <span>{currentPriorityConfig.label}</span>
+                        <span style={{fontSize: '0.7em', opacity: 0.6}}>▼</span>
+                    </button>
+                    {showPriorityDropdown && (
+                        <div className="status-options">
+                            {Object.values(PriorityType).map(priority => {
+                                const config = PriorityConfig[priority];
+                                return (
+                                    <button
+                                        key={priority}
+                                        className="status-option"
+                                        onClick={() => handlePriorityChange(priority)}
+                                        style={{
+                                            borderLeft: `4px solid ${config.color}`
+                                        }}
+                                    >
+                                        <span>{config.icon}</span>
+                                        <span>{config.label}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+            </td>
+            <td onClick={(e) => e.stopPropagation()}>
                 <div className="status-dropdown">
                     <button
                         className={`status-badge ${currentStatusConfig.class}`}

@@ -1,14 +1,20 @@
 import {getTask} from "./Tasks";
 import {StateType} from "./StateType";
+import {Users} from "./Users";
+import {PriorityType} from "./PriorityType";
 
 export interface Task {
     uuid: string;
     title: string;
     state: StateType;
     description?: string;
+    startingDate?: Date;
     deadlineDate?: Date;
     createdAt: Date;
     updatedAt: Date;
+    createdAtBy?: Users;
+    assignedUsers : Users[];
+    priority: PriorityType;
 }
 
 
@@ -37,7 +43,7 @@ export function isDeadlineValid(deadlineDate?: Date): boolean {
     return deadline >= today;
 }
 
-export function DOMcreateTask(title: string, description?: string, deadlineDate?: Date): Task {
+export function DOMcreateTask(title: string, description?: string, deadlineDate?: Date, priority: PriorityType = PriorityType.MEDIUM): Task {
 
     return {
         uuid: crypto.randomUUID(),
@@ -46,7 +52,9 @@ export function DOMcreateTask(title: string, description?: string, deadlineDate?
         state: StateType.TODO,
         createdAt: new Date(),
         updatedAt: new Date(),
-        deadlineDate
+        deadlineDate,
+        assignedUsers: [],
+        priority
     };
 }
 

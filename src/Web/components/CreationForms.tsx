@@ -1,8 +1,9 @@
 import React, {useState} from 'react';
 import {isTitleValid, isDescriptionValid, isDeadlineValid} from "../../Domain/Task";
+import {PriorityType, PriorityConfig} from "../../Domain/PriorityType";
 
 export function CreationForms({onCreate}: {
-    onCreate: (title: string, description?: string, deadlineDate?: Date) => void
+    onCreate: (title: string, description?: string, deadlineDate?: Date, priority?: PriorityType) => void
 }) {
     const [errors, setErrors] = useState<{
         title?: string;
@@ -18,6 +19,7 @@ export function CreationForms({onCreate}: {
         const descriptionToSend = descriptionRaw === "" ? undefined : descriptionRaw;
         const deadlineRaw = (form.elements.namedItem('deadline') as HTMLInputElement)?.valueAsDate;
         const deadlineToSend = deadlineRaw === null ? undefined : deadlineRaw;
+        const priority = (form.elements.namedItem('priority') as HTMLSelectElement)?.value as PriorityType;
 
         // Validation des champs
         const newErrors: typeof errors = {};
@@ -38,7 +40,7 @@ export function CreationForms({onCreate}: {
 
         // Si pas d'erreurs, créer la tâche
         if (Object.keys(newErrors).length === 0) {
-            onCreate(title, descriptionToSend, deadlineToSend);
+            onCreate(title, descriptionToSend, deadlineToSend, priority);
             // Réinitialiser le formulaire
             form.reset();
             form.querySelector<HTMLInputElement>('input[name="deadline"]')!.value = new Date().toISOString().split('T')[0];
@@ -117,8 +119,27 @@ export function CreationForms({onCreate}: {
                     )}
                 </div>
 
+                <div className="form-field">
+                    <select
+                        id="priority"
+                        name="priority"
+                        defaultValue={PriorityType.MEDIUM}
+                        className="edit-input"
+                        style={{
+                            padding: '12px 14px',
+                            height: '46px'
+                        }}
+                    >
+                        {Object.values(PriorityType).map((priority) => (
+                            <option key={priority} value={priority}>
+                                {PriorityConfig[priority].icon} {PriorityConfig[priority].label}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
                 <button type="submit">Créer la tâche</button>
             </form>
         </div>
-    )
+    );
 }

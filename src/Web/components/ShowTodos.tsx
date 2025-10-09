@@ -16,6 +16,7 @@ export function ShowTodos({tasks, onDelete, onUpdate}: {
                     <th>Titre</th>
                     <th>Description</th>
                     <th>Date limite</th>
+                    <th>Priorité</th>
                     <th>Status</th>
                     <th>Dernière mise à jour</th>
                     <th>Actions</th>
@@ -28,5 +29,5 @@ export function ShowTodos({tasks, onDelete, onUpdate}: {
                 </tbody>
             </table>
         </div>
-    )
+    );
 }
