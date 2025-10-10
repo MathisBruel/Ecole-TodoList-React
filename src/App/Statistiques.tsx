@@ -1,1 +1,3 @@
-export function getStatistiques() {}
+export function getStatistiques() {
+
+}

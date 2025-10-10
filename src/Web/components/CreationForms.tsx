@@ -21,7 +21,6 @@ export function CreationForms({onCreate}: {
         const deadlineToSend = deadlineRaw === null ? undefined : deadlineRaw;
         const priority = (form.elements.namedItem('priority') as HTMLSelectElement)?.value as PriorityType;
 
-        // Validation des champs
         const newErrors: typeof errors = {};
 
         if (!isTitleValid(title)) {
@@ -38,10 +37,8 @@ export function CreationForms({onCreate}: {
 
         setErrors(newErrors);
 
-        // Si pas d'erreurs, créer la tâche
         if (Object.keys(newErrors).length === 0) {
             onCreate(title, descriptionToSend, deadlineToSend, priority);
-            // Réinitialiser le formulaire
             form.reset();
             form.querySelector<HTMLInputElement>('input[name="deadline"]')!.value = new Date().toISOString().split('T')[0];
         }
@@ -49,77 +46,143 @@ export function CreationForms({onCreate}: {
 
     return (
         <div className="creation-forms">
-            <h2 style={{marginBottom: '18px'}}>Créez une nouvelle Todo</h2>
+            <div style={{marginBottom: '24px'}}>
+                <h2 style={{
+                    fontSize: '26px',
+                    marginBottom: '8px',
+                    background: 'var(--gradient-primary)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                    backgroundClip: 'text'
+                }}>
+                    ✨ Créer une nouvelle tâche
+                </h2>
+                <p style={{
+                    color: 'var(--text-secondary)',
+                    fontSize: '15px',
+                    margin: 0
+                }}>
+                    Ajoutez tous les détails pour rester organisé
+                </p>
+            </div>
+
             <form className="create-form" onSubmit={handleSubmit}>
                 <div className="form-field">
+                    <label htmlFor="title" style={{
+                        fontSize: '14px',
+                        fontWeight: '600',
+                        color: 'var(--text-primary)',
+                        marginBottom: '6px',
+                        display: 'block'
+                    }}>
+                        Titre <span style={{color: 'var(--color-error)'}}>*</span>
+                    </label>
                     <input
                         type="text"
                         id="title"
                         name="title"
                         required
-                        placeholder="Titre"
+                        placeholder="Ex: Finir le projet React"
                         style={{
-                            borderColor: errors.title ? '#dc3545' : undefined,
+                            borderColor: errors.title ? 'var(--color-error)' : undefined,
                             borderWidth: errors.title ? '2px' : undefined
                         }}
                     />
                     {errors.title && (
                         <div style={{
-                            color: '#dc3545',
+                            color: 'var(--color-error)',
                             fontSize: '12px',
-                            marginTop: '4px'
+                            marginTop: '6px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            animation: 'slideIn 0.3s ease-out'
                         }}>
-                            {errors.title}
+                            <span>⚠️</span> {errors.title}
                         </div>
                     )}
                 </div>
 
                 <div className="form-field">
+                    <label htmlFor="description" style={{
+                        fontSize: '14px',
+                        fontWeight: '600',
+                        color: 'var(--text-primary)',
+                        marginBottom: '6px',
+                        display: 'block'
+                    }}>
+                        Description
+                    </label>
                     <textarea
                         id="description"
                         name="description"
-                        placeholder="Description"
+                        placeholder="Décrivez la tâche en détail..."
                         style={{
-                            borderColor: errors.description ? '#dc3545' : undefined,
+                            borderColor: errors.description ? 'var(--color-error)' : undefined,
                             borderWidth: errors.description ? '2px' : undefined
                         }}
                     />
                     {errors.description && (
                         <div style={{
-                            color: '#dc3545',
+                            color: 'var(--color-error)',
                             fontSize: '12px',
-                            marginTop: '4px'
+                            marginTop: '6px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            animation: 'slideIn 0.3s ease-out'
                         }}>
-                            {errors.description}
+                            <span>⚠️</span> {errors.description}
                         </div>
                     )}
                 </div>
 
                 <div className="form-field">
+                    <label htmlFor="deadline" style={{
+                        fontSize: '14px',
+                        fontWeight: '600',
+                        color: 'var(--text-primary)',
+                        marginBottom: '6px',
+                        display: 'block'
+                    }}>
+                        Date limite
+                    </label>
                     <input
                         type="date"
                         id="deadline"
                         name="deadline"
-                        placeholder="Date limite"
                         min={new Date().toISOString().split('T')[0]}
                         defaultValue={new Date().toISOString().split('T')[0]}
                         style={{
-                            borderColor: errors.deadline ? '#dc3545' : undefined,
+                            borderColor: errors.deadline ? 'var(--color-error)' : undefined,
                             borderWidth: errors.deadline ? '2px' : undefined
                         }}
                     />
                     {errors.deadline && (
                         <div style={{
-                            color: '#dc3545',
+                            color: 'var(--color-error)',
                             fontSize: '12px',
-                            marginTop: '4px'
+                            marginTop: '6px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            animation: 'slideIn 0.3s ease-out'
                         }}>
-                            {errors.deadline}
+                            <span>⚠️</span> {errors.deadline}
                         </div>
                     )}
                 </div>
 
                 <div className="form-field">
+                    <label htmlFor="priority" style={{
+                        fontSize: '14px',
+                        fontWeight: '600',
+                        color: 'var(--text-primary)',
+                        marginBottom: '6px',
+                        display: 'block'
+                    }}>
+                        Priorité
+                    </label>
                     <select
                         id="priority"
                         name="priority"
@@ -127,7 +190,7 @@ export function CreationForms({onCreate}: {
                         className="edit-input"
                         style={{
                             padding: '12px 14px',
-                            height: '46px'
+                            height: '44px'
                         }}
                     >
                         {Object.values(PriorityType).map((priority) => (
@@ -138,7 +201,15 @@ export function CreationForms({onCreate}: {
                     </select>
                 </div>
 
-                <button type="submit">Créer la tâche</button>
+                <button type="submit" style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontSize: '15px'
+                }}>
+                    <span style={{fontSize: '18px'}}>+</span>
+                    Créer la tâche
+                </button>
             </form>
         </div>
     );

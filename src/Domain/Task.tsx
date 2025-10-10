@@ -1,6 +1,6 @@
 import {getTask} from "./Tasks";
 import {StateType} from "./StateType";
-import {Users} from "./Users";
+import {User} from "./User";
 import {PriorityType} from "./PriorityType";
 
 export interface Task {
@@ -12,8 +12,8 @@ export interface Task {
     deadlineDate?: Date;
     createdAt: Date;
     updatedAt: Date;
-    createdAtBy?: Users;
-    assignedUsers : Users[];
+    createdAtBy?: User;
+    assignedUsers: User[];
     priority: PriorityType;
 }
 
@@ -48,13 +48,14 @@ export function DOMcreateTask(title: string, description?: string, deadlineDate?
     return {
         uuid: crypto.randomUUID(),
         title,
-        description,
         state: StateType.TODO,
+        description,
+        startingDate: new Date(),
+        deadlineDate,
         createdAt: new Date(),
         updatedAt: new Date(),
-        deadlineDate,
+        priority,
         assignedUsers: [],
-        priority
     };
 }
 

@@ -1,10 +1,12 @@
 export interface UserToken {
     token: string;
     userId: string;
+    username: string;
+    email: string;
     expiresAt: Date;
 }
 
-export function generateToken(userId: string): UserToken {
+export function generateToken(userId: string, username: string, email: string): UserToken {
     // Générer un token aléatoire sécurisé
     const randomBytes = crypto.getRandomValues(new Uint8Array(32));
     const token = Array.from(randomBytes)
@@ -18,6 +20,8 @@ export function generateToken(userId: string): UserToken {
     return {
         token,
         userId,
+        username,
+        email,
         expiresAt
     };
 }

@@ -5,8 +5,11 @@ import {saveUserToken} from "../Infra/LocalStorageUserRepo";
 export class Users extends Array<User>{
     constructor() {
         super();
-        this.push(new User("admin", "admin@admin.fr", "admin"));
-        this.push(new User("user", "user@user.fr", "user"));
+        this.push(new User("admin", "admin@admin.fr", "admin", "admin-uuid-fixed-0000"));
+        this.push(new User("user", "user@user.fr", "user", "user-uuid-fixed-0000"));
+        for (let i = 1; i <= 20; i++) {
+            this.push(new User(`user${i}`, `user${i}@user.fr`, "user", `user${i}-uuid-fixed-${String(i).padStart(4, '0')}`));
+        }
     }
 }
 
@@ -21,6 +24,6 @@ export function login(username: string, password: string): User | undefined {
 }
 
 function generateTokenAndSave(user: User): void {
-    const token = generateToken(user.uuid);
+    const token = generateToken(user.uuid, user.username, user.email);
     saveUserToken(token);
 }

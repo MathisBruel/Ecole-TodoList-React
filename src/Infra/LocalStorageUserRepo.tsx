@@ -6,6 +6,8 @@ export function saveUserToken(userToken: UserToken): void {
     const tokenData = {
         token: userToken.token,
         userId: userToken.userId,
+        username: userToken.username,
+        email: userToken.email,
         expiresAt: userToken.expiresAt.toISOString()
     };
     localStorage.setItem(USER_TOKEN_KEY, JSON.stringify(tokenData));
@@ -20,6 +22,8 @@ export function getUserToken(): UserToken | null {
         return {
             token: parsed.token,
             userId: parsed.userId,
+            username: parsed.username,
+            email: parsed.email,
             expiresAt: new Date(parsed.expiresAt)
         };
     } catch (e) {

@@ -2,10 +2,11 @@ import React from "react";
 import {TaskComponent} from "./TaskComponent";
 import {Task} from "../../Domain/Task";
 
-export function ShowTodos({tasks, onDelete, onUpdate}: {
+export function ShowTodos({tasks, onDelete, onUpdate, refreshKey}: {
     tasks: Task[],
     onDelete: (title: string) => void,
-    onUpdate: () => void
+    onUpdate: () => void,
+    refreshKey: number
 }) {
     return (
         <div className="table-container">
@@ -14,17 +15,17 @@ export function ShowTodos({tasks, onDelete, onUpdate}: {
                 <thead>
                 <tr>
                     <th>Titre</th>
-                    <th>Description</th>
                     <th>Date limite</th>
                     <th>Priorité</th>
                     <th>Status</th>
+                    <th>Assignés</th>
                     <th>Dernière mise à jour</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
                 <tbody>
                 {tasks.map(task => (
-                    <TaskComponent key={task.uuid} task={task} onDelete={onDelete} onUpdate={onUpdate}/>
+                    <TaskComponent key={`${task.uuid}-${refreshKey}`} task={task} onDelete={onDelete} onUpdate={onUpdate}/>
                 ))}
                 </tbody>
             </table>

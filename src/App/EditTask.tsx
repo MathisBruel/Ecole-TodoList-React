@@ -41,3 +41,25 @@ export function editPriority(task: Task, newPriority: PriorityType): Task | unde
     DOMupdateTask(task);
     return task;
 }
+
+export function addAssignedUser(task: Task, user: import("../Domain/User").User): Task | undefined {
+    if (task.assignedUsers.some(u => u.uuid === user.uuid)) {
+        console.log('❌ Utilisateur déjà assigné:', user.username);
+        return undefined;
+    }
+    console.log('➕ Ajout utilisateur:', user.username, 'à la tâche:', task.title);
+    task.assignedUsers = [...task.assignedUsers, user];
+    task.updatedAt = new Date();
+    console.log('📝 Utilisateurs assignés après ajout:', task.assignedUsers.map(u => u.username).join(', '));
+    DOMupdateTask(task);
+    return task;
+}
+
+export function removeAssignedUser(task: Task, user: import("../Domain/User").User): Task | undefined {
+    console.log('➖ Retrait utilisateur:', user.username, 'de la tâche:', task.title);
+    task.assignedUsers = task.assignedUsers.filter(u => u.uuid !== user.uuid);
+    task.updatedAt = new Date();
+    console.log('📝 Utilisateurs assignés après retrait:', task.assignedUsers.map(u => u.username).join(', '));
+    DOMupdateTask(task);
+    return task;
+}
