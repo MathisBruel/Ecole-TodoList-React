@@ -1,42 +1,41 @@
-# 📝 TodoList
+# TodoList React
 
-Application de gestion de tâches moderne avec authentification et statistiques.
+Une application de gestion de tâches moderne développée avec React et TypeScript.
 
-## 🚀 Démarrage rapide
+## 📝 Description
 
-```bash
-npm install
-npm start
-```
+**TodoList React** est une application web permettant de gérer efficacement ses tâches quotidiennes. Elle offre une interface fluide pour ajouter, organiser et suivre l'avancement de ses to-dos.
 
-L'application sera accessible sur [http://localhost:3000](http://localhost:3000)
+## 💡 Contexte
 
-## 🔑 Identifiants
+Ce projet a été réalisé en **deuxième année** à **SupDeVinci Rennes** pour l'évaluation finale du module **React**. L'objectif était de démontrer la maîtrise des composants, des hooks et de la gestion d'état.
 
-**Administrateur :**
-- Username : `admin`
-- Password : `admin`
+## ✨ Fonctionnalités
 
-**Utilisateur standard :**
-- Username : `user`
-- Password : `user`
+- **CRUD** : Création, Lecture, Mise à jour et Suppression de tâches.
+- **États** : Marquage des tâches comme terminées ou actives.
+- **Filtres** : Vue filtrée (Toutes, Actives, Terminées).
+- **Persistance** : Sauvegarde locale des tâches (LocalStorage).
 
-*Note : 20 utilisateurs supplémentaires sont disponibles (`user1` à `user20`, password : `user`)*
+## 🛠️ Stack Technique
 
-## ✨ Fonctionnalités principales
+- **Framework** : React
+- **Langage** : TypeScript
+- **Build Tool** : Vite (ou Create React App selon la config)
+- **Style** : CSS Modules / Styled Components (selon implémentation)
 
-- 🔐 **Authentification** : Connexion sécurisée avec gestion de session
-- ✅ **Gestion de tâches** : Création, édition, suppression et affichage des tâches
-- 🎯 **Priorités** : LOW, MEDIUM, HIGH, URGENT
-- 📊 **États** : TODO, IN_PROGRESS, DONE, ARCHIVED
-- 👥 **Assignation** : Affectation des tâches à plusieurs utilisateurs
-- 🔍 **Filtres avancés** : Par état, priorité, utilisateur assigné
-- 🔄 **Tri** : Par titre, date de création, mise à jour, échéance ou priorité
-- 📄 **Pagination** : Affichage paginé (10 tâches par page)
-- 📈 **Statistiques** : Graphiques et métriques de performance
-- 💾 **Stockage local** : Données persistantes dans le navigateur
+## 🚀 Installation
 
-## 🛠️ Technologies
+1. Clonez le dépôt.
+2. Installez les dépendances :
+   ```bash
+   npm install
+   ```
+3. Lancez le serveur de développement :
+   ```bash
+   npm start
+   ```
 
-React 19 · TypeScript · React Router · Recharts · LocalStorage
+## 👤 Auteur
 
+**Mathis Bruel**
